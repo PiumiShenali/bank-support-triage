@@ -1,0 +1,37 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- 
+cachedir: .pytest_cache
+rootdir: 
+collecting ... collected 29 items
+
+tests/test_app.py::test_success_routes_and_summarises PASSED             [  3%]
+tests/test_app.py::test_pii_never_reaches_either_model PASSED            [  6%]
+tests/test_app.py::test_ordinary_text_is_not_masked[I was charged 1,500 twice on 28 November] PASSED [ 10%]
+tests/test_app.py::test_ordinary_text_is_not_masked[My card ending 1234 is blocked] PASSED [ 13%]
+tests/test_app.py::test_ordinary_text_is_not_masked[What is my PIN?] PASSED [ 17%]
+tests/test_app.py::test_ordinary_text_is_not_masked[top up of 20000 failed] PASSED [ 20%]
+tests/test_app.py::test_guardrail_outage_skips_bedrock PASSED            [ 24%]
+tests/test_app.py::test_bedrock_outage_keeps_routing[error0] PASSED      [ 27%]
+tests/test_app.py::test_bedrock_outage_keeps_routing[error1] PASSED      [ 31%]
+tests/test_app.py::test_classifier_outage_goes_to_people PASSED          [ 34%]
+tests/test_app.py::test_invalid_classifier_answer_goes_to_people PASSED  [ 37%]
+tests/test_app.py::test_low_confidence_goes_to_people PASSED             [ 41%]
+tests/test_app.py::test_abusive_input_is_not_sent_to_bedrock PASSED      [ 44%]
+tests/test_app.py::test_unsafe_output_is_withheld PASSED                 [ 48%]
+tests/test_app.py::test_output_validation_rules[change0-contains_pii] PASSED [ 51%]
+tests/test_app.py::test_output_validation_rules[change1-contains_link] PASSED [ 55%]
+tests/test_app.py::test_output_validation_rules[change2-asks_for_secret] PASSED [ 58%]
+tests/test_app.py::test_output_validation_rules[change3-promises_money] PASSED [ 62%]
+tests/test_app.py::test_output_validation_rules[change4-bad_urgency] PASSED [ 65%]
+tests/test_app.py::test_output_validation_rules[change5-bad_urgency] PASSED [ 68%]
+tests/test_app.py::test_output_validation_rules[change6-bad_steps] PASSED [ 72%]
+tests/test_app.py::test_output_validation_rules[change7-bad_text_field] PASSED [ 75%]
+tests/test_app.py::test_output_validation_rules[change8-wrong_fields] PASSED [ 79%]
+tests/test_app.py::test_output_validation_accepts_fenced_json_and_rejects_prose PASSED [ 82%]
+tests/test_app.py::test_handler_rejects_bad_input_and_logs_no_customer_text PASSED [ 86%]
+tests/test_release.py::test_gate_passes_at_threshold_and_fails_below PASSED [ 89%]
+tests/test_release.py::test_gate_fails_on_not_a_number PASSED            [ 93%]
+tests/test_release.py::test_cloud_pipeline_uses_the_same_criteria_and_registers_only_on_success PASSED [ 96%]
+tests/test_release.py::test_app_teams_match_the_training_labels PASSED   [100%]
+
+============================== 29 passed in 0.15s ==============================

@@ -1,0 +1,26 @@
+{
+  "modelVersion": "bad-candidate",
+  "test_count": 3079,
+  "recall_by_team": {
+    "account_identity": 0.9861111111111112,
+    "cards": 0.9681456200227532,
+    "fees_exchange": 0.9645833333333333,
+    "fraud_security": 0.5833333333333334,
+    "payments_transfers": 0.97,
+    "top_ups": 0.94375
+  },
+  "multiclass_classification_metrics": {
+    "accuracy": {
+      "value": 0.937642091588178
+    },
+    "macro_f1": {
+      "value": 0.9193207147684844
+    },
+    "fraud_security_recall": {
+      "value": 0.5833333333333334
+    },
+    "lowest_team_recall": {
+      "value": 0.5833333333333334
+    }
+  }
+}

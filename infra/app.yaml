@@ -1,0 +1,114 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Triage function and Bedrock guardrail
+Parameters:
+  EndpointName:
+    Type: String
+  FoundationModelId:
+    Type: String
+    Default: anthropic.claude-haiku-4-5-20251001-v1:0
+  InferenceProfileId:
+    Type: String
+    Default: global.anthropic.claude-haiku-4-5-20251001-v1:0
+  MinimumScore:
+    Type: String
+    Default: '0.70'
+  GuardrailRevision:
+    Type: String
+    Default: '1'
+    Description: Increase this whenever the guardrail policy changes, to publish a new version.
+  FaultInjection:
+    Type: String
+    Default: none
+    AllowedValues: [none, bedrock_unavailable, guardrail_unavailable, classifier_unavailable, unsafe_output, invalid_output]
+    Description: Demonstration only. Keep at none for normal use.
+Resources:
+  Guardrail:
+    Type: AWS::Bedrock::Guardrail
+    Properties:
+      Name: !Sub '${AWS::StackName}-guardrail'
+      Description: Masks personal data and blocks harmful content
+      BlockedInputMessaging: Blocked by policy.
+      BlockedOutputsMessaging: Blocked by policy.
+      ContentPolicyConfig:
+        FiltersConfig:
+          # Input insults and misconduct are LOW so angry customers and fraud reports still get through.
+          - {Type: INSULTS, InputStrength: LOW, OutputStrength: HIGH}
+          - {Type: MISCONDUCT, InputStrength: LOW, OutputStrength: MEDIUM}
+          - {Type: HATE, InputStrength: MEDIUM, OutputStrength: HIGH}
+          - {Type: VIOLENCE, InputStrength: MEDIUM, OutputStrength: HIGH}
+          - {Type: SEXUAL, InputStrength: MEDIUM, OutputStrength: HIGH}
+          - {Type: PROMPT_ATTACK, InputStrength: HIGH, OutputStrength: NONE}
+      SensitiveInformationPolicyConfig:
+        PiiEntitiesConfig:
+          - {Type: NAME, Action: ANONYMIZE}
+          - {Type: ADDRESS, Action: ANONYMIZE}
+          - {Type: EMAIL, Action: ANONYMIZE}
+          - {Type: PHONE, Action: ANONYMIZE}
+          - {Type: USERNAME, Action: ANONYMIZE}
+          - {Type: PASSWORD, Action: ANONYMIZE}
+          - {Type: PIN, Action: ANONYMIZE}
+          - {Type: CREDIT_DEBIT_CARD_NUMBER, Action: ANONYMIZE}
+          - {Type: CREDIT_DEBIT_CARD_CVV, Action: ANONYMIZE}
+          - {Type: INTERNATIONAL_BANK_ACCOUNT_NUMBER, Action: ANONYMIZE}
+  GuardrailVersion:
+    Type: AWS::Bedrock::GuardrailVersion
+    Properties:
+      GuardrailIdentifier: !GetAtt Guardrail.GuardrailId
+      Description: !Sub 'Policy revision ${GuardrailRevision}'
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: Triage
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: sagemaker:InvokeEndpoint
+                Resource: !Sub 'arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint/${EndpointName}'
+              - Effect: Allow
+                Action: bedrock:ApplyGuardrail
+                Resource: !GetAtt Guardrail.GuardrailArn
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:bedrock:*::foundation-model/${FoundationModelId}'
+                  - !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${InferenceProfileId}'
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt Logs.Arn
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}'
+      RetentionInDays: 7
+  Function:
+    Type: AWS::Lambda::Function
+    DependsOn: Logs
+    Properties:
+      FunctionName: !Ref AWS::StackName
+      Runtime: python3.13
+      Handler: handler.lambda_handler
+      Code: ../app
+      Role: !GetAtt Role.Arn
+      MemorySize: 256
+      Timeout: 120
+      Environment:
+        Variables:
+          ENDPOINT_NAME: !Ref EndpointName
+          BEDROCK_MODEL_ID: !Ref InferenceProfileId
+          GUARDRAIL_ID: !GetAtt Guardrail.GuardrailId
+          GUARDRAIL_VERSION: !GetAtt GuardrailVersion.Version
+          MINIMUM_SCORE: !Ref MinimumScore
+          FAULT_INJECTION: !Ref FaultInjection
+Outputs:
+  FunctionName:
+    Value: !Ref Function
+  FaultInjection:
+    Value: !Ref FaultInjection

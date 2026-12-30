@@ -1,0 +1,7 @@
+{
+  "minimums": {
+    "fraud_security_recall": 0.90,
+    "macro_f1": 0.90,
+    "lowest_team_recall": 0.85
+  }
+}

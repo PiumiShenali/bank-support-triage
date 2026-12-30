@@ -1,0 +1,10 @@
+== Candidate trained on the correct data
+Trained good-candidate on 9992 messages
+Candidate good-candidate: PASSED, may be registered
+== Candidate trained after a labelling mistake
+Relabelled 470 fraud training messages as cards
+Trained bad-candidate on 9992 messages
+Candidate bad-candidate: REJECTED, not registered
+  FAILED fraud_security_recall = 0.583, minimum 0.90
+  FAILED lowest_team_recall = 0.583, minimum 0.85
+TEST PASSED: the good candidate passed and the bad candidate was rejected.
