@@ -7,7 +7,7 @@ Source: https://github.com/rav94/sagemaker-ai-signal-to-action-workshop
 |---|---|
 | `src/train.py`, `src/dataset.py`, `src/evaluate.py` | New dataset and labels, published test split, balanced classes, fraud and per-team metrics |
 | `src/serve.py` | Model file name only |
-| `scripts/pipeline-definition.py` | Gate extended from one metric to three, read from a shared criteria file |
+| `scripts/pipeline-definition.py` | Gate extended from one metric to three, read from a shared criteria file; optional training in a processing job |
 | `scripts/start-pipeline.sh`, `scripts/setup-github-iam.sh`, `scripts/smoke-containers.sh` | Names and paths; gate check added to the container test |
 | `scripts/deploy-approved.sh`, `.github/workflows/deploy-approved.yml` | Live rollback drill removed, previous release and run summary recorded |
 | `infra/assets.yaml`, `pipeline.yaml`, `registry.yaml`, `studio.yaml`, `serving.yaml`, `github-deploy-iam.yaml` | Names; drill alarm and its permissions removed |

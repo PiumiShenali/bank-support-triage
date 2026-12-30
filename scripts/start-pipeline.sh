@@ -14,6 +14,9 @@ version="$1"
 export AWS_PAGER=""
 
 stack="${TRIAGE_STACK:-bank-triage}"
+# "processing" trains in a processing job; "training" needs a training-instance quota.
+training_mode="${TRIAGE_TRAINING_MODE:-processing}"
+if [[ "$training_mode" == training ]]; then default_type=ml.t3.large; else default_type=ml.t3.medium; fi
 if [[ ! "$stack" =~ ^[A-Za-z][A-Za-z0-9-]{0,53}$ ]]; then
   echo "Choose a CloudFormation base stack name of at most 54 characters." >&2
   exit 2
@@ -75,9 +78,9 @@ data_digest=$(shasum -a 256 data/messages.csv | cut -d ' ' -f 1)
 data_uri="s3://$bucket/training-data/$data_digest/messages.csv"
 python3 scripts/pipeline-definition.py "$bucket" "$data_uri" "$training_image" \
   "$serving_image" "$job_role" "$registry_stack" "$version" \
-  "${TRIAGE_TRAINING_INSTANCE_TYPE:-ml.t3.large}" \
+  "${TRIAGE_TRAINING_INSTANCE_TYPE:-$default_type}" \
   "${TRIAGE_EVALUATION_INSTANCE_TYPE:-ml.t3.medium}" \
-  "${TRIAGE_INSTANCE_TYPE:-ml.t2.medium}" > "$definition"
+  "${TRIAGE_INSTANCE_TYPE:-ml.t2.medium}" "$training_mode" > "$definition"
 definition_digest=$(shasum -a 256 "$definition" | cut -d ' ' -f 1)
 definition_key="pipelines/$version/$definition_digest.json"
 aws s3 cp data/messages.csv "$data_uri"

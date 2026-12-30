@@ -1,6 +1,10 @@
 import json
+import os
 import subprocess
 import sys
+import tarfile
+
+import pytest
 
 from clients import TEAMS
 from conftest import ROOT
@@ -22,8 +26,9 @@ def test_gate_fails_on_not_a_number():
     assert len(failed_criteria(report(float("nan")), MINIMUMS)) == len(MINIMUMS)
 
 
-def test_cloud_pipeline_uses_the_same_criteria_and_registers_only_on_success():
-    arguments = ["bucket", "s3://bucket/data", "train", "serve", "role", "group", "v1", "ml.a", "ml.b", "ml.c"]
+@pytest.mark.parametrize("mode", ["processing", "training"])
+def test_cloud_pipeline_uses_the_same_criteria_and_registers_only_on_success(mode):
+    arguments = ["bucket", "s3://bucket/data", "train", "serve", "role", "group", "v1", "ml.a", "ml.b", "ml.c", mode]
     output = subprocess.run([sys.executable, ROOT / "scripts/pipeline-definition.py", *arguments],
                             check=True, capture_output=True, text=True).stdout
     definition = json.loads(output)
@@ -35,6 +40,17 @@ def test_cloud_pipeline_uses_the_same_criteria_and_registers_only_on_success():
     assert [s["Type"] for s in gate["Arguments"]["ElseSteps"]] == ["Fail"]
     assert "RegisterModel" not in [s["Type"] for s in definition["Steps"]]
     assert gate["Arguments"]["IfSteps"][0]["Arguments"]["ModelApprovalStatus"] == "PendingManualApproval"
+
+
+def test_training_code_builds_the_archive_for_a_processing_job(tmp_path):
+    data = tmp_path / "messages.csv"
+    data.write_text("text,label,split\ncard stolen,fraud_security,train\ncard late,cards,train\n")
+    archive = tmp_path / "model.tar.gz"
+    subprocess.run([sys.executable, ROOT / "src/train.py"], check=True, env={
+        **os.environ, "TRIAGE_DATA_PATH": str(data), "TRIAGE_MODEL_DIR": str(tmp_path / "model"),
+        "TRIAGE_MODEL_VERSION": "test", "TRIAGE_ARCHIVE_PATH": str(archive)})
+    with tarfile.open(archive) as contents:
+        assert sorted(contents.getnames()) == ["message_router.joblib", "model-version.txt"]
 
 
 def test_app_teams_match_the_training_labels():

@@ -14,10 +14,24 @@ def parameter_name(metric):
 
 (
     bucket, dataset_uri, training_image, serving_image, job_role,
-    package_group, version, training_type, evaluation_type, serving_type,
+    package_group, version, training_type, evaluation_type, serving_type, training_mode,
 ) = sys.argv[1:]
 
-model_uri = {"Get": "Steps.TrainModel.ModelArtifacts.S3ModelArtifacts"}
+if training_mode not in ("processing", "training"):
+    raise SystemExit("TRIAGE_TRAINING_MODE must be processing or training")
+
+model_prefix = {
+    "Std:Join": {
+        "On": "/",
+        "Values": [f"s3://{bucket}/training-output", {"Get": "Execution.PipelineExecutionId"}],
+    }
+}
+if training_mode == "processing":
+    model_uri = {
+        "Std:Join": {"On": "/", "Values": [*model_prefix["Std:Join"]["Values"], "model.tar.gz"]}
+    }
+else:
+    model_uri = {"Get": "Steps.TrainModel.ModelArtifacts.S3ModelArtifacts"}
 report_prefix = {
     "Std:Join": {
         "On": "/",
@@ -69,8 +83,43 @@ def processing_input(name, uri):
     }
 
 
+if training_mode == "processing":
+    # Accounts without a training-instance quota can train the same code in a processing job.
+    training = {
+        "Name": "TrainModel",
+        "Type": "Processing",
+        "Arguments": {
+            "RoleArn": job_role,
+            "AppSpecification": {
+                "ImageUri": training_image,
+                "ContainerEntrypoint": ["python", "/opt/program/train.py"],
+            },
+            "Environment": {
+                "TRIAGE_DATA_PATH": "/opt/ml/processing/data/messages.csv",
+                "TRIAGE_MODEL_DIR": "/tmp/model",
+                "TRIAGE_ARCHIVE_PATH": "/opt/ml/processing/model/model.tar.gz",
+                "TRIAGE_MODEL_VERSION": version,
+            },
+            "ProcessingInputs": [processing_input("data", dataset_uri)],
+            "ProcessingResources": {
+                "ClusterConfig": {"InstanceCount": 1, "InstanceType": training_type, "VolumeSizeInGB": 10}
+            },
+            "ProcessingOutputConfig": {"Outputs": [{
+                "OutputName": "model",
+                "S3Output": {
+                    "S3Uri": model_prefix,
+                    "LocalPath": "/opt/ml/processing/model",
+                    "S3UploadMode": "EndOfJob",
+                },
+            }]},
+            "NetworkConfig": {"EnableNetworkIsolation": True},
+            "StoppingCondition": {"MaxRuntimeInSeconds": 900},
+        },
+    }
+
 evaluation = {
     "Name": "EvaluateModel",
+    "DependsOn": ["TrainModel"],
     "Type": "Processing",
     "PropertyFiles": [{
         "PropertyFileName": "EvaluationReport",

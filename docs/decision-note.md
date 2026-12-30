@@ -2,7 +2,7 @@
 
 **Use case.** Bank support messages are routed to one of six teams by a custom model, and a foundation model writes the handover note. The costliest error is a fraud report sent to the wrong team, and that shaped most decisions below.
 
-**Architecture.** SageMaker Pipelines trains, evaluates and registers the model. GitHub Actions deploys it separately, so training a model can never change production. A Lambda function runs the request workflow, because it needs no idle server and its IAM role limits it to one endpoint, one guardrail and one foundation model. The classifier is TF-IDF with logistic regression: it is quick and cheap to retrain and gives a confidence score.
+**Architecture.** SageMaker Pipelines trains, evaluates and registers the model. GitHub Actions deploys it separately, so training a model can never change production. Training runs as a SageMaker processing job because the new account had no training-instance quota; the code, gate and registry are the same. A Lambda function runs the request workflow, because it needs no idle server and its IAM role limits it to one endpoint, one guardrail and one foundation model. The classifier is TF-IDF with logistic regression: it is quick and cheap to retrain and gives a confidence score.
 
 **Registration and release criteria.** A candidate is registered only if it meets all three minimums on the held-out test split.
 

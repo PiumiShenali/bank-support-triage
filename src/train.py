@@ -1,6 +1,7 @@
 """Train the support-message router. Adapted from the workshop repo (see NOTICE.md)."""
 
 import os
+import tarfile
 from pathlib import Path
 
 import joblib
@@ -29,6 +30,11 @@ def main():
     model_dir.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, model_dir / "message_router.joblib")
     (model_dir / "model-version.txt").write_text(f"{version}\n", encoding="utf-8")
+    # A processing job must build the archive itself; a training job does it automatically.
+    if archive_path := os.environ.get("TRIAGE_ARCHIVE_PATH"):
+        with tarfile.open(archive_path, "w:gz") as archive:
+            for name in ("message_router.joblib", "model-version.txt"):
+                archive.add(model_dir / name, arcname=name)
     print(f"Trained {version} on {len(texts)} messages")
 
 
