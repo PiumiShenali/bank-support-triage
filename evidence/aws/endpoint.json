@@ -1,0 +1,27 @@
+{
+    "EndpointName": "bank-triage",
+    "EndpointArn": "arn:aws:sagemaker:ap-south-1:ACCOUNT_ID:endpoint/bank-triage",
+    "EndpointConfigName": "EndpointConfig-EpHgiu6dWhtw",
+    "ProductionVariants": [
+        {
+            "VariantName": "AllTraffic",
+            "DeployedImages": [
+                {
+                    "SpecifiedImage": "ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/bank-triage-assets-imagerepository-x2tjtouuaimr@sha256:c38199eae4511fdc223b7bbaa835c92ba14699da5773c46cc37f54b3f86a62c5",
+                    "ResolvedImage": "ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/bank-triage-assets-imagerepository-x2tjtouuaimr@sha256:c38199eae4511fdc223b7bbaa835c92ba14699da5773c46cc37f54b3f86a62c5",
+                    "ResolutionTime": "2026-12-31T08:59:01.876000+00:00"
+                }
+            ],
+            "CurrentWeight": 1.0,
+            "DesiredWeight": 1.0,
+            "CurrentInstanceCount": 1,
+            "DesiredInstanceCount": 1
+        }
+    ],
+    "EndpointStatus": "InService",
+    "CreationTime": "2026-12-31T08:59:01.596000+00:00",
+    "LastModifiedTime": "2026-12-31T09:00:53.568000+00:00",
+    "MetricsConfig": {
+        "EnableDetailedObservability": true
+    }
+}

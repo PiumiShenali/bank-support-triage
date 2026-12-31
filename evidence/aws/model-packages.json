@@ -1,0 +1,14 @@
+{
+    "ModelPackageSummaryList": [
+        {
+            "ModelPackageGroupName": "bank-triage-registry",
+            "ModelPackageVersion": 1,
+            "ModelPackageArn": "arn:aws:sagemaker:ap-south-1:ACCOUNT_ID:model-package/bank-triage-registry/1",
+            "ModelPackageDescription": "Triage pipeline release v1",
+            "CreationTime": "2026-12-30T18:35:04.689000+00:00",
+            "ModelPackageStatus": "Completed",
+            "ModelApprovalStatus": "Approved",
+            "ModelPackageRegistrationType": "Registered"
+        }
+    ]
+}

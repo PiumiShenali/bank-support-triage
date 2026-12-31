@@ -1,0 +1,8 @@
+== Signed request (AWS identity)
+{
+    "category": "fraud_security",
+    "score": 0.9986691478043198,
+    "modelVersion": "v1"
+}
+== Unsigned request (expect HTTP 403)
+HTTP 403

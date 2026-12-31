@@ -1,0 +1,52 @@
+{
+    "PipelineExecutionSteps": [
+        {
+            "StepName": "RegisterCandidate",
+            "StartTime": "2026-12-30T18:35:03.724000+00:00",
+            "EndTime": "2026-12-30T18:35:04.743000+00:00",
+            "StepStatus": "Succeeded",
+            "Metadata": {
+                "RegisterModel": {
+                    "Arn": "arn:aws:sagemaker:ap-south-1:ACCOUNT_ID:model-package/bank-triage-registry/1"
+                }
+            },
+            "AttemptCount": 1
+        },
+        {
+            "StepName": "CheckReleaseCriteria",
+            "StartTime": "2026-12-30T18:35:03.227000+00:00",
+            "EndTime": "2026-12-30T18:35:03.343000+00:00",
+            "StepStatus": "Succeeded",
+            "Metadata": {
+                "Condition": {
+                    "Outcome": "True"
+                }
+            },
+            "AttemptCount": 1
+        },
+        {
+            "StepName": "EvaluateModel",
+            "StartTime": "2026-12-30T18:32:29.049000+00:00",
+            "EndTime": "2026-12-30T18:35:02.804000+00:00",
+            "StepStatus": "Succeeded",
+            "Metadata": {
+                "ProcessingJob": {
+                    "Arn": "arn:aws:sagemaker:ap-south-1:ACCOUNT_ID:processing-job/pipelines-wec66g0fax4d-EvaluateModel-rkaMebqSHq"
+                }
+            },
+            "AttemptCount": 1
+        },
+        {
+            "StepName": "TrainModel",
+            "StartTime": "2026-12-30T18:29:55.540000+00:00",
+            "EndTime": "2026-12-30T18:32:28.337000+00:00",
+            "StepStatus": "Succeeded",
+            "Metadata": {
+                "ProcessingJob": {
+                    "Arn": "arn:aws:sagemaker:ap-south-1:ACCOUNT_ID:processing-job/pipelines-wec66g0fax4d-TrainModel-jmKym6sMuG"
+                }
+            },
+            "AttemptCount": 1
+        }
+    ]
+}
