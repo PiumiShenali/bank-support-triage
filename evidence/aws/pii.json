@@ -1,0 +1,33 @@
+{
+    "status": "needs_review",
+    "queue": "manual_review",
+    "prediction": {
+        "team": null,
+        "score": null,
+        "modelVersion": null
+    },
+    "handover": {
+        "summary": "Customer reports an unrecognized payment on their card [CARD_NUMBER] and has shared sensitive information including their PIN.",
+        "urgency": "high",
+        "next_steps": [
+            "Immediately flag the shared PIN as a security risk and advise customer never to share it",
+            "Verify the customer's identity and review the disputed transaction details",
+            "Initiate fraud investigation and discuss card replacement options"
+        ],
+        "source": "foundation_model"
+    },
+    "maskedMessage": "I am {NAME}, [EMAIL], phone [PHONE]. Someone made a payment I do not recognise with my card [CARD_NUMBER] and my PIN is [SECRET].",
+    "safety": {
+        "locallyMasked": [
+            "CARD_NUMBER",
+            "EMAIL",
+            "PHONE",
+            "SECRET"
+        ],
+        "inputGuardrail": "masked",
+        "outputGuardrail": "none"
+    },
+    "issues": [
+        "classifier_unavailable"
+    ]
+}

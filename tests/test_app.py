@@ -10,6 +10,7 @@ from botocore.exceptions import ClientError, ReadTimeoutError
 import clients as clients_module
 import handler
 from clients import AwsClients, UNSAFE_ANSWER
+from conftest import ROOT
 from pii import mask
 from triage import triage
 from validation import InvalidOutput, parse_handover
@@ -90,6 +91,25 @@ def test_pii_never_reaches_either_model(monkeypatch):
     "I was charged 1,500 twice on 28 November", "My card ending 1234 is blocked", "What is my PIN?", "top up of 20000 failed"])
 def test_ordinary_text_is_not_masked(text):
     assert mask(text) == (text, [])
+
+
+def test_name_reported_but_not_masked_by_the_guardrail_is_still_hidden(monkeypatch):
+    class DetectOnly(FakeBedrock):
+        def apply_guardrail(self, **request):
+            found = [{"type": "NAME", "match": "Nimal Perera", "action": "NONE"}] if request["source"] == "INPUT" else []
+            return {"action": "NONE", "outputs": [],
+                    "assessments": [{"sensitiveInformationPolicy": {"piiEntities": found}}]}
+    result, fakes = run(monkeypatch, PII_MESSAGE, bedrock=DetectOnly())
+    assert "Nimal" not in fakes["bedrock-runtime"].prompts[0] + fakes["sagemaker-runtime"].sent[0] + json.dumps(result)
+    assert result["safety"]["inputGuardrail"] == "masked"
+
+
+def test_guardrail_masks_every_pii_type_on_input_and_output():
+    lines = [line for line in (ROOT / "infra/app.yaml").read_text().splitlines() if "Action: ANONYMIZE" in line]
+    assert len(lines) == 10
+    for line in lines:
+        assert "InputEnabled: true, InputAction: ANONYMIZE" in line
+        assert "OutputEnabled: true, OutputAction: ANONYMIZE" in line
 
 
 def test_guardrail_outage_skips_bedrock(monkeypatch):

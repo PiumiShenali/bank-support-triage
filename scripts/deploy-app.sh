@@ -17,5 +17,5 @@ aws cloudformation package --template-file infra/app.yaml --s3-bucket "$bucket" 
   --s3-prefix app-code --output-template-file "$packaged" >/dev/null
 aws cloudformation deploy --template-file "$packaged" --stack-name "$stack-app" \
   --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset \
-  --parameter-overrides "EndpointName=$stack" "FaultInjection=$fault"
+  --parameter-overrides "EndpointName=$stack" "FaultInjection=$fault" "GuardrailRevision=$(sha256sum infra/app.yaml | cut -c1-12)"
 echo "Deployed $stack-app with fault injection: $fault"

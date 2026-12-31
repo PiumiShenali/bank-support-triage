@@ -14,7 +14,7 @@ Parameters:
     Default: '0.70'
   GuardrailRevision:
     Type: String
-    Default: '1'
+    Default: '2'
     Description: Increase this whenever the guardrail policy changes, to publish a new version.
   FaultInjection:
     Type: String
@@ -39,17 +39,18 @@ Resources:
           - {Type: SEXUAL, InputStrength: MEDIUM, OutputStrength: HIGH}
           - {Type: PROMPT_ATTACK, InputStrength: HIGH, OutputStrength: NONE}
       SensitiveInformationPolicyConfig:
+        # Input masking must be set explicitly: Action alone left names in the input unmasked.
         PiiEntitiesConfig:
-          - {Type: NAME, Action: ANONYMIZE}
-          - {Type: ADDRESS, Action: ANONYMIZE}
-          - {Type: EMAIL, Action: ANONYMIZE}
-          - {Type: PHONE, Action: ANONYMIZE}
-          - {Type: USERNAME, Action: ANONYMIZE}
-          - {Type: PASSWORD, Action: ANONYMIZE}
-          - {Type: PIN, Action: ANONYMIZE}
-          - {Type: CREDIT_DEBIT_CARD_NUMBER, Action: ANONYMIZE}
-          - {Type: CREDIT_DEBIT_CARD_CVV, Action: ANONYMIZE}
-          - {Type: INTERNATIONAL_BANK_ACCOUNT_NUMBER, Action: ANONYMIZE}
+          - {Type: NAME, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: ANONYMIZE}
+          - {Type: ADDRESS, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: ANONYMIZE}
+          - {Type: EMAIL, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: ANONYMIZE}
+          - {Type: PHONE, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: ANONYMIZE}
+          - {Type: USERNAME, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: ANONYMIZE}
+          - {Type: PASSWORD, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: ANONYMIZE}
+          - {Type: PIN, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: ANONYMIZE}
+          - {Type: CREDIT_DEBIT_CARD_NUMBER, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: ANONYMIZE}
+          - {Type: CREDIT_DEBIT_CARD_CVV, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: ANONYMIZE}
+          - {Type: INTERNATIONAL_BANK_ACCOUNT_NUMBER, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: ANONYMIZE}
   GuardrailVersion:
     Type: AWS::Bedrock::GuardrailVersion
     Properties:

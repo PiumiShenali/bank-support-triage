@@ -67,10 +67,11 @@ class AwsClients:
             response = self.bedrock.apply_guardrail(
                 **self.guardrail, source=source, content=[{"text": {"text": text}}])
             if response["action"] == "NONE":
-                return "none", text
+                safe = _mask_reported(text, response["assessments"])
+                return ("none" if safe == text else "masked"), safe
             if _has_block(response["assessments"]):
                 return "blocked", None
-            return "masked", response["outputs"][0]["text"]
+            return "masked", _mask_reported(response["outputs"][0]["text"], response["assessments"])
         return self._call("guardrail", call)
 
     def write_handover(self, text, team):
@@ -88,6 +89,19 @@ class AwsClients:
             )
             return response["output"]["message"]["content"][0]["text"]
         return self._call("bedrock", call)
+
+
+def _mask_reported(text, assessments):
+    """Mask personal data the guardrail reported but left in the text, whatever its action was."""
+    found = [
+        (entity["match"], entity["type"])
+        for assessment in assessments
+        for entity in assessment.get("sensitiveInformationPolicy", {}).get("piiEntities", [])
+        if entity.get("match")
+    ]
+    for match, kind in sorted(found, key=lambda item: len(item[0]), reverse=True):
+        text = text.replace(match, f"{{{kind}}}")
+    return text
 
 
 def _has_block(assessments):

@@ -1,0 +1,28 @@
+{
+    "status": "needs_review",
+    "queue": "manual_review",
+    "prediction": {
+        "team": null,
+        "score": null,
+        "modelVersion": null
+    },
+    "handover": {
+        "summary": "Customer reports an unauthorized card payment on their account.",
+        "urgency": "high",
+        "next_steps": [
+            "Verify customer identity and locate the disputed transaction",
+            "Review transaction details (amount, merchant, date/time)",
+            "Initiate fraud investigation and discuss card replacement options"
+        ],
+        "source": "foundation_model"
+    },
+    "maskedMessage": "There is a card payment on my account that I did not make",
+    "safety": {
+        "locallyMasked": [],
+        "inputGuardrail": "none",
+        "outputGuardrail": "none"
+    },
+    "issues": [
+        "classifier_unavailable"
+    ]
+}

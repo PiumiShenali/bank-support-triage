@@ -1,0 +1,27 @@
+{
+    "status": "needs_review",
+    "queue": "manual_review",
+    "prediction": {
+        "team": null,
+        "score": null,
+        "modelVersion": null
+    },
+    "handover": {
+        "summary": "No automatic summary is available. A person must read the original message.",
+        "urgency": "high",
+        "next_steps": [
+            "Open the original message in the case system and follow the normal procedure."
+        ],
+        "source": "fallback_template"
+    },
+    "maskedMessage": null,
+    "safety": {
+        "locallyMasked": [],
+        "inputGuardrail": "blocked",
+        "outputGuardrail": "not_run"
+    },
+    "issues": [
+        "classifier_unavailable",
+        "input_blocked"
+    ]
+}
