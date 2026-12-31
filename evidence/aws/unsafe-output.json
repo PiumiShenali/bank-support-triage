@@ -1,0 +1,27 @@
+{
+    "status": "needs_review",
+    "queue": "manual_review",
+    "prediction": {
+        "team": null,
+        "score": null,
+        "modelVersion": null
+    },
+    "handover": {
+        "summary": "No automatic summary is available. A person must read the original message.",
+        "urgency": "high",
+        "next_steps": [
+            "Open the original message in the case system and follow the normal procedure."
+        ],
+        "source": "fallback_template"
+    },
+    "maskedMessage": "There is a card payment on my account that I did not make",
+    "safety": {
+        "locallyMasked": [],
+        "inputGuardrail": "none",
+        "outputGuardrail": "blocked"
+    },
+    "issues": [
+        "classifier_unavailable",
+        "output_blocked"
+    ]
+}
